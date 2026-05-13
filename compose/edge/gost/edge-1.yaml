@@ -1,10 +1,4 @@
 services:
-  - name: campus-http-proxy
-    addr: :18080
-    handler:
-      type: http
-    listener:
-      type: tcp
   - name: center-http-forward
     addr: :20081
     handler:
@@ -14,19 +8,8 @@ services:
       chain: ssh-to-center
     forwarder:
       nodes:
-        - name: local-http-proxy
-          addr: 127.0.0.1:18080
-  - name: center-socks5-forward
-    addr: :21081
-    handler:
-      type: rtcp
-    listener:
-      type: rtcp
-      chain: ssh-to-center
-    forwarder:
-      nodes:
-        - name: local-socks5-proxy
-          addr: 127.0.0.1:1180
+        - name: campus-web
+          addr: campus-web:8080
 
 chains:
   - name: ssh-to-center

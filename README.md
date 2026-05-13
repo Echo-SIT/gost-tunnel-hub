@@ -7,10 +7,10 @@
 - **center compose**：公网中心节点
   - `gost` 自带 `sshd`
   - 对外只暴露统一 `http` 代理入口
-  - 每个边缘节点还有自己的独立 HTTP 入口
+  - 每个边缘节点还有自己的独立 HTTP 映射入口
 - **edge compose**：2 个校园边缘节点 + 1 个校园内网服务
-  - 边缘节点只保留内部 HTTP 代理 hop，不再提供 SOCKS5
-  - 通过 `gost` 的 `rtcp + sshd` 把 HTTP 入口映射到中心
+  - 边缘节点不再单独跑代理端口
+  - 通过 `gost` 的 `rtcp + sshd` 直接把校园服务映射到中心
   - 中心统一入口再把流量负载均衡到两个边缘
 
 ## 原理链路
@@ -24,9 +24,9 @@
 3. 这个服务不是直接连校园网，而是先看自己的 **chain**
 4. `chain` 里有两个候选节点：`edge-1` 和 `edge-2`
 5. `selector` 会挑一个边缘节点做当前这次转发
-6. 被选中的边缘节点，其实是在中心上开了一个“远程映射端口”`20081` 或 `20082`
+6. 被选中的边缘节点，会把中心上的“远程映射端口”`20081` 或 `20082` 接到自己的 `campus-web:8080`
 7. 这个远程端口背后，是边缘容器里的 `gost` 通过 **内置 SSH** 主动连上中心后建立的隧道
-8. 边缘容器再把流量转给自己网络里的 `campus-web:8080`
+8. 流量在边缘侧直接进入自己网络里的 `campus-web:8080`
 9. 最后响应沿原路返回到公网客户端
 
 ## 配置名怎么理解
@@ -53,8 +53,8 @@
 | `compose/center/docker-compose.yml` | 启动公网中心 `gost` |
 | `compose/center/gost/center.yaml` | 定义中心的 `sshd` 和统一 HTTP 入口 |
 | `compose/edge/docker-compose.yml` | 启动两个边缘和校园内网服务 |
-| `compose/edge/gost/edge-1.yaml` | 定义边缘 1 到中心的隧道和校园服务转发 |
-| `compose/edge/gost/edge-2.yaml` | 定义边缘 2 到中心的隧道和校园服务转发 |
+| `compose/edge/gost/edge-1.yaml` | 定义边缘 1 到中心的隧道和校园服务直转发 |
+| `compose/edge/gost/edge-2.yaml` | 定义边缘 2 到中心的隧道和校园服务直转发 |
 | `compose/edge/campus/index.html` | 模拟校园内网里的一个网页 |
 | `scripts/up.sh` | 创建共享网络并启动两套 compose |
 | `scripts/verify-experiment.sh` | 验证 HTTP 入口、边缘切换和重启恢复 |

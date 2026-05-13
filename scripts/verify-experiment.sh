@@ -27,27 +27,42 @@ wait_for_http() {
   return 1
 }
 
-wait_for_edge_http() {
+wait_for_direct_http() {
   local ports=("$@")
   for port in "${ports[@]}"; do
-    wait_for_http "http://127.0.0.1:${port}" "http://campus-web:8080" "Campus Intranet Demo"
+    for _ in $(seq 1 60); do
+      if body="$(curl -fsS "http://127.0.0.1:${port}" 2>/dev/null)"; then
+        if printf '%s' "$body" | grep -q "Campus Intranet Demo"; then
+          break
+        fi
+      fi
+      sleep 1
+    done
+    if ! body="$(curl -fsS "http://127.0.0.1:${port}" 2>/dev/null)"; then
+      echo "timed out waiting for direct edge port ${port}" >&2
+      return 1
+    fi
+    if ! printf '%s' "$body" | grep -q "Campus Intranet Demo"; then
+      echo "unexpected body from direct edge port ${port}" >&2
+      return 1
+    fi
   done
 }
 
-wait_for_edge_http 20081 20082
+wait_for_direct_http 20081 20082
 wait_for_http "http://127.0.0.1:18080" "http://campus-web:8080" "Campus Intranet Demo"
 
 docker compose -f "$root/compose/center/docker-compose.yml" stop center-gost >/dev/null
 docker compose -f "$root/compose/center/docker-compose.yml" start center-gost >/dev/null
-wait_for_edge_http 20081 20082
+wait_for_direct_http 20081 20082
 wait_for_http "http://127.0.0.1:18080" "http://campus-web:8080" "Campus Intranet Demo"
 
 docker compose -f "$root/compose/edge/docker-compose.yml" stop edge-1 >/dev/null
 wait_for_http "http://127.0.0.1:18080" "http://campus-web:8080" "Campus Intranet Demo"
-wait_for_edge_http 20082
+wait_for_direct_http 20082
 
 docker compose -f "$root/compose/edge/docker-compose.yml" start edge-1 >/dev/null
-wait_for_edge_http 20081 20082
+wait_for_direct_http 20081 20082
 wait_for_http "http://127.0.0.1:18080" "http://campus-web:8080" "Campus Intranet Demo"
 
 echo "experiment verification passed"
