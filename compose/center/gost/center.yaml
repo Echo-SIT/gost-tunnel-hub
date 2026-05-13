@@ -28,12 +28,12 @@ chains:
           - name: edge-1-http
             addr: 127.0.0.1:20081
             connector:
-              type: tcp
+              type: http
             dialer:
               type: tcp
           - name: edge-2-http
             addr: 127.0.0.1:20082
             connector:
-              type: tcp
+              type: http
             dialer:
               type: tcp
