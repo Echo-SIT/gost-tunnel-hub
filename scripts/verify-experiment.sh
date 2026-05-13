@@ -46,14 +46,41 @@ wait_for_socks5() {
   return 1
 }
 
-for port in 20081 20082 20083; do
-  wait_for_http "http://127.0.0.1:${port}" "http://campus-web:8080" "Campus Intranet Demo"
-done
+wait_for_edge_http() {
+  local ports=("$@")
+  for port in "${ports[@]}"; do
+    wait_for_http "http://127.0.0.1:${port}" "http://campus-web:8080" "Campus Intranet Demo"
+  done
+}
 
-for port in 21081 21082 21083; do
-  wait_for_socks5 "127.0.0.1:${port}" "http://campus-web:8080" "Campus Intranet Demo"
-done
+wait_for_edge_socks5() {
+  local ports=("$@")
+  for port in "${ports[@]}"; do
+    wait_for_socks5 "127.0.0.1:${port}" "http://campus-web:8080" "Campus Intranet Demo"
+  done
+}
 
+wait_for_edge_http 20081 20082 20083
+wait_for_edge_socks5 21081 21082 21083
+wait_for_http "http://127.0.0.1:18080" "http://campus-web:8080" "Campus Intranet Demo"
+wait_for_socks5 "127.0.0.1:18081" "http://campus-web:8080" "Campus Intranet Demo"
+
+docker compose -f "$root/compose/center/docker-compose.yml" stop center-gost >/dev/null
+docker compose -f "$root/compose/center/docker-compose.yml" start center-gost >/dev/null
+wait_for_edge_http 20081 20082 20083
+wait_for_edge_socks5 21081 21082 21083
+wait_for_http "http://127.0.0.1:18080" "http://campus-web:8080" "Campus Intranet Demo"
+wait_for_socks5 "127.0.0.1:18081" "http://campus-web:8080" "Campus Intranet Demo"
+
+docker compose -f "$root/compose/edge/docker-compose.yml" stop edge-1 >/dev/null
+wait_for_http "http://127.0.0.1:18080" "http://campus-web:8080" "Campus Intranet Demo"
+wait_for_socks5 "127.0.0.1:18081" "http://campus-web:8080" "Campus Intranet Demo"
+wait_for_edge_http 20082 20083
+wait_for_edge_socks5 21082 21083
+
+docker compose -f "$root/compose/edge/docker-compose.yml" start edge-1 >/dev/null
+wait_for_edge_http 20081 20082 20083
+wait_for_edge_socks5 21081 21082 21083
 wait_for_http "http://127.0.0.1:18080" "http://campus-web:8080" "Campus Intranet Demo"
 wait_for_socks5 "127.0.0.1:18081" "http://campus-web:8080" "Campus Intranet Demo"
 

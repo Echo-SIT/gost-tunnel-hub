@@ -48,3 +48,8 @@ chains:
               auth:
                 username: gost
                 password: gost
+              metadata:
+                keepalive: true
+                ttl: 10s
+                keepalive.timeout: 5s
+                keepalive.retries: 3
