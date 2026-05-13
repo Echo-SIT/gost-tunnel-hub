@@ -1,0 +1,50 @@
+services:
+  - name: campus-http-proxy
+    addr: :18080
+    handler:
+      type: http
+    listener:
+      type: tcp
+  - name: campus-socks5-proxy
+    addr: :1180
+    handler:
+      type: socks5
+    listener:
+      type: tcp
+  - name: center-http-forward
+    addr: :20083
+    handler:
+      type: rtcp
+    listener:
+      type: rtcp
+      chain: ssh-to-center
+    forwarder:
+      nodes:
+        - name: local-http-proxy
+          addr: 127.0.0.1:18080
+  - name: center-socks5-forward
+    addr: :21083
+    handler:
+      type: rtcp
+    listener:
+      type: rtcp
+      chain: ssh-to-center
+    forwarder:
+      nodes:
+        - name: local-socks5-proxy
+          addr: 127.0.0.1:1180
+
+chains:
+  - name: ssh-to-center
+    hops:
+      - name: center-hop
+        nodes:
+          - name: center-gost
+            addr: center-gost:2222
+            connector:
+              type: sshd
+            dialer:
+              type: sshd
+              auth:
+                username: gost
+                password: gost
