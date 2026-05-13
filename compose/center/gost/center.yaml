@@ -15,13 +15,6 @@ services:
       chain: edge-http-chain
     listener:
       type: tcp
-  - name: public-socks5-proxy
-    addr: :18081
-    handler:
-      type: socks5
-      chain: edge-socks5-chain
-    listener:
-      type: tcp
 
 chains:
   - name: edge-http-chain
@@ -42,37 +35,5 @@ chains:
             addr: 127.0.0.1:20082
             connector:
               type: http
-            dialer:
-              type: tcp
-          - name: edge-3-http
-            addr: 127.0.0.1:20083
-            connector:
-              type: http
-            dialer:
-              type: tcp
-  - name: edge-socks5-chain
-    hops:
-      - name: edge-socks5-hop
-        selector:
-          strategy: round
-          maxFails: 1
-          failTimeout: 30s
-        nodes:
-          - name: edge-1-socks5
-            addr: 127.0.0.1:21081
-            connector:
-              type: socks5
-            dialer:
-              type: tcp
-          - name: edge-2-socks5
-            addr: 127.0.0.1:21082
-            connector:
-              type: socks5
-            dialer:
-              type: tcp
-          - name: edge-3-socks5
-            addr: 127.0.0.1:21083
-            connector:
-              type: socks5
             dialer:
               type: tcp

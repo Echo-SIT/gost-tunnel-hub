@@ -5,12 +5,6 @@ services:
       type: http
     listener:
       type: tcp
-  - name: campus-socks5-proxy
-    addr: :1180
-    handler:
-      type: socks5
-    listener:
-      type: tcp
   - name: center-http-forward
     addr: :20082
     handler:

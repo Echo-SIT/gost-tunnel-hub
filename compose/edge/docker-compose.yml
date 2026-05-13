@@ -31,17 +31,6 @@ services:
       - edge
       - hub
 
-  edge-3:
-    image: gogost/gost:latest
-    container_name: gost-tunnel-hub-edge-3
-    restart: unless-stopped
-    command: ["-C", "/etc/gost/edge-3.yaml"]
-    volumes:
-      - ./gost/edge-3.yaml:/etc/gost/edge-3.yaml:ro
-    networks:
-      - edge
-      - hub
-
 networks:
   edge:
     name: gost-edge-net
