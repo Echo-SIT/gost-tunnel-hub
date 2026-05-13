@@ -1,0 +1,39 @@
+services:
+  - name: center-sshd
+    addr: :2222
+    handler:
+      type: sshd
+    listener:
+      type: sshd
+      auth:
+        username: gost
+        password: gost
+  - name: public-http-proxy
+    addr: :18080
+    handler:
+      type: http
+      chain: edge-http-chain
+    listener:
+      type: tcp
+
+chains:
+  - name: edge-http-chain
+    hops:
+      - name: edge-http-hop
+        selector:
+          strategy: round
+          maxFails: 1
+          failTimeout: 30s
+        nodes:
+          - name: edge-1-http
+            addr: 127.0.0.1:20081
+            connector:
+              type: http
+            dialer:
+              type: tcp
+          - name: edge-2-http
+            addr: 127.0.0.1:20082
+            connector:
+              type: http
+            dialer:
+              type: tcp

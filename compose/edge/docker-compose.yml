@@ -1,0 +1,39 @@
+services:
+  campus-web:
+    image: python:3.12-alpine
+    container_name: gost-tunnel-hub-campus-web
+    restart: unless-stopped
+    command: ["python", "-m", "http.server", "8080", "-d", "/srv/campus"]
+    volumes:
+      - ./campus:/srv/campus:ro
+    networks:
+      - edge
+
+  edge-1:
+    image: gogost/gost:latest
+    container_name: gost-tunnel-hub-edge-1
+    restart: unless-stopped
+    command: ["-C", "/etc/gost/edge-1.yaml"]
+    volumes:
+      - ./gost/edge-1.yaml:/etc/gost/edge-1.yaml:ro
+    networks:
+      - edge
+      - hub
+
+  edge-2:
+    image: gogost/gost:latest
+    container_name: gost-tunnel-hub-edge-2
+    restart: unless-stopped
+    command: ["-C", "/etc/gost/edge-2.yaml"]
+    volumes:
+      - ./gost/edge-2.yaml:/etc/gost/edge-2.yaml:ro
+    networks:
+      - edge
+      - hub
+
+networks:
+  edge:
+    name: gost-edge-net
+  hub:
+    name: gost-hub-net
+    external: true

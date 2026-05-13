@@ -1,0 +1,38 @@
+services:
+  - name: local-http-proxy
+    addr: 127.0.0.1:18080
+    handler:
+      type: http
+    listener:
+      type: tcp
+  - name: center-http-forward
+    addr: :20082
+    handler:
+      type: rtcp
+    listener:
+      type: rtcp
+      chain: ssh-to-center
+    forwarder:
+      nodes:
+        - name: local-http-proxy
+          addr: 127.0.0.1:18080
+
+chains:
+  - name: ssh-to-center
+    hops:
+      - name: center-hop
+        nodes:
+          - name: center-gost
+            addr: center-gost:2222
+            connector:
+              type: sshd
+            dialer:
+              type: sshd
+              auth:
+                username: gost
+                password: gost
+              metadata:
+                keepalive: true
+                ttl: 10s
+                keepalive.timeout: 5s
+                keepalive.retries: 3

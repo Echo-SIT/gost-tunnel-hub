@@ -1,0 +1,20 @@
+services:
+  center-gost:
+    image: gogost/gost:latest
+    container_name: gost-tunnel-hub-center
+    restart: unless-stopped
+    command: ["-C", "/etc/gost/center.yaml"]
+    ports:
+      - "2222:2222"
+      - "18080:18080"
+      - "20081:20081"
+      - "20082:20082"
+    volumes:
+      - ./gost/center.yaml:/etc/gost/center.yaml:ro
+    networks:
+      - hub
+
+networks:
+  hub:
+    name: gost-hub-net
+    external: true
